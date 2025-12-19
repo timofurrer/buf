@@ -258,9 +258,13 @@ func (f *file) RefreshIR(ctx context.Context) {
 		}
 	}
 	// Only hold on to diagnostics where the primary span is for this path.
-	fileDiagnostics := xslices.Filter(diagnosticReport.Diagnostics, func(d report.Diagnostic) bool {
-		return d.Primary().Path() == f.objectInfo.Path()
-	})
+	var fileDiagnostics []report.Diagnostic
+	if f.objectInfo != nil {
+		fileDiagnostics = xslices.Filter(diagnosticReport.Diagnostics, func(d report.Diagnostic) bool {
+			primary := d.Primary()
+			return !primary.IsZero() && primary.Path() == f.objectInfo.Path()
+		})
+	}
 	diagnostics, err := xslices.MapError(
 		fileDiagnostics,
 		reportDiagnosticToProtocolDiagnostic,
